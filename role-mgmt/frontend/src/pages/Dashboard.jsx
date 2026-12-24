@@ -109,72 +109,127 @@ const Dashboard = () => {
         fetchUsers();
     };
 
+    const totalUsers = users.length;
+    const adminCount = users.filter((item) => item.role === "Admin").length;
+    const standardUserCount = users.filter((item) => item.role === "User").length;
+
+    const getInitials = (name = "") =>
+        name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((part) => part[0]?.toUpperCase() || "")
+            .join("") || "U";
+
     return (
         <div className="dashboard">
             {user?.role === "Admin" ? (
-                <>
+                <div className="dashboard-inner">
                     <div className="dashboard-header">
-                        <h2>Admin Dashboard</h2>
-                        <button type="button" onClick={handleAdd}>
+                        <div>
+                            <p className="eyebrow">Clarigo Admin Workspace</p>
+                            <h2>Admin Dashboard</h2>
+                            <p className="dashboard-subtitle">
+                                Manage accounts, roles, and access across Clarigo.
+                            </p>
+                        </div>
+
+                        <button type="button" className="btn-primary" onClick={handleAdd}>
                             + Add User
                         </button>
                     </div>
 
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <span className="stat-label">Total Users</span>
+                            <strong className="stat-value">{totalUsers}</strong>
+                        </div>
+
+                        <div className="stat-card">
+                            <span className="stat-label">Administrators</span>
+                            <strong className="stat-value stat-accent">{adminCount}</strong>
+                        </div>
+
+                        <div className="stat-card">
+                            <span className="stat-label">Standard Users</span>
+                            <strong className="stat-value stat-blue">{standardUserCount}</strong>
+                        </div>
+                    </div>
+
                     {message.text && (
-                        <p className={message.type === "success" ? "success" : "error"}>
+                        <div className={`alert ${message.type === "success" ? "alert-success" : "alert-error"}`}>
                             {message.text}
-                        </p>
+                        </div>
                     )}
 
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Role</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+                    <div className="table-card">
+                        <div className="table-card-header">
+                            <h3>User Management</h3>
+                            <span className="table-count">
+                                {totalUsers} {totalUsers === 1 ? "member" : "members"}
+                            </span>
+                        </div>
 
-                        <tbody>
-                            {users.length === 0 ? (
-                                <tr>
-                                    <td colSpan="4" style={{ textAlign: "center" }}>
-                                        No users found
-                                    </td>
-                                </tr>
-                            ) : (
-                                users.map((item) => (
-                                    <tr key={item._id}>
-                                        <td>{item.name}</td>
-                                        <td>{item.email}</td>
-                                        <td>
-                                            <span className={`badge ${item.role === "Admin" ? "badge-admin" : "badge-user"}`}>
-                                                {item.role}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleEdit(item)}
-                                            >
-                                                Edit
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="btn-danger"
-                                                onClick={() => handleDelete(item._id)}
-                                            >
-                                                Delete
-                                            </button>
-                                        </td>
+                        <div className="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th className="actions-col">Actions</th>
                                     </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                                </thead>
+
+                                <tbody>
+                                    {users.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="4" className="empty-state">
+                                                No users found. Click <strong>+ Add User</strong> to create one.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        users.map((item) => (
+                                            <tr key={item._id}>
+                                                <td>
+                                                    <div className="user-cell">
+                                                        <span className="avatar-sm">
+                                                            {getInitials(item.name)}
+                                                        </span>
+                                                        <span className="user-name">{item.name}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="user-email">{item.email}</td>
+                                                <td>
+                                                    <span className={`badge ${item.role === "Admin" ? "badge-admin" : "badge-user"}`}>
+                                                        {item.role}
+                                                    </span>
+                                                </td>
+
+                                                <td className="actions-col">
+                                                    <button
+                                                        type="button"
+                                                        className="btn-edit"
+                                                        onClick={() => handleEdit(item)}
+                                                    >
+                                                        Edit
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        className="btn-danger"
+                                                        onClick={() => handleDelete(item._id)}
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
                     {showModal && (
                         <UserModal
@@ -184,16 +239,28 @@ const Dashboard = () => {
                             onSuccess={handleModalSuccess}
                         />
                     )}
-                </>
+                </div>
             ) : (
                 <div className="welcome-card">
+                    <div className="avatar-lg">
+                        {getInitials(user?.name)}
+                    </div>
+
+                    <p className="eyebrow">Clarigo Portal</p>
                     <h2>Welcome, {user?.name}!</h2>
 
-                    <p>You are successfully logged in.</p>
+                    <p className="welcome-text">
+                        You are successfully logged in to your Clarigo account.
+                    </p>
 
-                    <h3>Role: {user?.role}</h3>
+                    <div className="welcome-role">
+                        <span>Role:</span>
+                        <span className={`badge ${user?.role === "Admin" ? "badge-admin" : "badge-user"}`}>
+                            {user?.role}
+                        </span>
+                    </div>
 
-                    <button type="button" onClick={handleLogout}>
+                    <button type="button" className="btn-primary btn-full" onClick={handleLogout}>
                         Logout
                     </button>
                 </div>

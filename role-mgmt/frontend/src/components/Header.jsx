@@ -13,7 +13,13 @@ const Header = () => {
 
     return (
         <header className="header">
-            <h2>Role Management</h2>
+            <div className="brand">
+                <span className="brand-mark">C</span>
+                <div className="brand-text">
+                    <h2>Clarigo</h2>
+                    <span className="brand-sub">Role Management</span>
+                </div>
+            </div>
 
             <div className="header-right">
                 {user ? (
@@ -26,15 +32,14 @@ const Header = () => {
                             {user.role}
                         </span>
 
-                        <button type="button" onClick={handleLogout}>
+                        <button type="button" className="btn-logout" onClick={handleLogout}>
                             Logout
                         </button>
                     </>
                 ) : (
                     <>
-                        <Link to="/login">Login</Link>
-                        {" | "}
-                        <Link to="/signup">Signup</Link>
+                        <Link to="/login" className="nav-link">Login</Link>
+                        <Link to="/signup" className="nav-link nav-link-primary">Signup</Link>
                     </>
                 )}
             </div>
